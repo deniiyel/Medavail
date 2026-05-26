@@ -1,0 +1,941 @@
+================================================================================
+  MEDAVAIL WAH — EMERGENCY MEDICINE AVAILABILITY SYSTEM
+  Complete Project Setup & Configuration Guide
+  University Submission — Flutter + Firebase
+================================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TABLE OF CONTENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  PART 1 — Prerequisites & Environment Setup
+  PART 2 — Flutter Project Initialization
+  PART 3 — Firebase Project Setup
+  PART 4 — FlutterFire Configuration (firebase_options.dart)
+  PART 5 — Google Maps API Setup
+  PART 6 — Android Configuration
+  PART 7 — Web Configuration
+  PART 8 — Firestore Database Setup
+  PART 9 — Firebase Security Rules Deployment
+  PART 10 — Creating the First Admin Account
+  PART 11 — Running the Project
+  PART 12 — Building for Production
+  PART 13 — File Structure Reference
+  PART 14 — User Flows & How to Test
+  PART 15 — Common Errors & Fixes
+  PART 16 — Project Architecture Notes
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 1 — PREREQUISITES & ENVIRONMENT SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+REQUIRED SOFTWARE
+─────────────────
+1. Flutter SDK (stable channel, version 3.19+)
+   → Download: https://docs.flutter.dev/get-started/install
+   → After install, run: flutter doctor
+     All items should show ✓ (green checkmarks)
+
+2. Android Studio (latest stable)
+   → Download: https://developer.android.com/studio
+   → Install during setup:
+     • Android SDK
+     • Android SDK Platform-Tools
+     • Android Emulator
+     • Flutter & Dart plugins (via Plugins tab in Android Studio)
+
+3. VS Code (recommended for editing)
+   → Download: https://code.visualstudio.com
+   → Install extensions:
+     • Flutter (by Dart Code)
+     • Dart (by Dart Code)
+     • Firebase Explorer (optional)
+
+4. Node.js (v18 or later — required for Firebase CLI)
+   → Download: https://nodejs.org
+
+5. Firebase CLI
+   → Open terminal and run:
+     npm install -g firebase-tools
+   → Verify: firebase --version
+
+6. FlutterFire CLI (for automatic Firebase config)
+   → Run: dart pub global activate flutterfire_cli
+   → Add to PATH if prompted (usually ~/.pub-cache/bin)
+
+7. Git (optional but recommended)
+   → Download: https://git-scm.com
+
+VERIFY YOUR FLUTTER INSTALLATION
+──────────────────────────────────
+Open terminal and run:
+  flutter doctor -v
+
+You should see:
+  [✓] Flutter (Channel stable, 3.x.x)
+  [✓] Android toolchain
+  [✓] Chrome (for web development)
+  [✓] Android Studio
+  [✓] VS Code
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 2 — FLUTTER PROJECT INITIALIZATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: Copy all provided source files into your project folder
+───────────────────────────────────────────────────────────────
+Copy the entire medavail_wah/ folder to your desired location.
+The folder structure should look like this:
+
+medavail_wah/
+├── lib/
+│   ├── main.dart
+│   ├── firebase_options.dart          ← you will fill this
+│   ├── core/
+│   │   ├── constants/
+│   │   │   └── app_constants.dart
+│   │   └── theme/
+│   │       └── app_theme.dart
+│   ├── data/
+│   │   ├── models/
+│   │   │   ├── user_model.dart
+│   │   │   ├── pharmacy_model.dart
+│   │   │   └── medicine_model.dart    ← also contains ReservationModel
+│   │   └── services/
+│   │       ├── auth_service.dart
+│   │       ├── medicine_service.dart
+│   │       └── pharmacy_service.dart  ← also contains ReservationService
+│   └── presentation/
+│       ├── providers/
+│       │   └── auth_provider.dart     ← also contains MedicineProvider
+│       ├── widgets/
+│       │   └── custom_text_field.dart ← also contains LoadingButton,
+│       │                                  StatusBadge, MedicineCard
+│       └── screens/
+│           ├── splash_screen.dart
+│           ├── auth/
+│           │   ├── login_screen.dart
+│           │   ├── register_screen.dart
+│           │   └── pharmacy_register_screen.dart
+│           ├── user/
+│           │   ├── user_home_screen.dart
+│           │   ├── search_screen.dart
+│           │   ├── map_screen.dart
+│           │   └── medicine_detail_screen.dart  ← also contains
+│           │                                       ReserveScreen,
+│           │                                       ReservationsScreen,
+│           │                                       ProfileScreen
+│           ├── pharmacy/
+│           │   ├── pharmacy_dashboard_screen.dart
+│           │   ├── pharmacy_overview_tab.dart
+│           │   ├── pharmacy_inventory_tab.dart
+│           │   └── pharmacy_reservations_tab.dart ← also contains
+│           │                                         PharmacyProfileTab
+│           └── admin/
+│               ├── admin_dashboard_screen.dart
+│               └── admin_overview_tab.dart       ← also contains
+│                                                   AdminPharmaciesTab,
+│                                                   AdminUsersTab,
+│                                                   AdminReservationsTab
+├── android/
+│   ├── app/
+│   │   ├── build.gradle
+│   │   └── src/main/
+│   │       └── AndroidManifest.xml
+│   └── build.gradle
+├── web/
+│   └── index.html
+├── assets/
+│   ├── images/         ← add placeholder image files here
+│   └── icons/
+├── pubspec.yaml
+├── firebase.json
+├── firestore.rules
+└── firestore.indexes.json
+
+STEP 2: Create required asset placeholder files
+───────────────────────────────────────────────
+Run these commands inside the project folder:
+  mkdir -p assets/images assets/icons assets/fonts
+
+For fonts (Poppins), download from Google Fonts:
+  https://fonts.google.com/specimen/Poppins
+  Download and place these files in assets/fonts/:
+    • Poppins-Regular.ttf
+    • Poppins-Medium.ttf
+    • Poppins-SemiBold.ttf
+    • Poppins-Bold.ttf
+
+NOTE: If you don't want to use custom fonts, remove the fonts section
+from pubspec.yaml and the app will use system fonts (still looks good).
+
+STEP 3: Get Flutter dependencies
+──────────────────────────────────
+Open terminal in project root and run:
+  flutter pub get
+
+This downloads all packages listed in pubspec.yaml.
+Expected output: "Got dependencies!"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 3 — FIREBASE PROJECT SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: Create a Firebase Project
+───────────────────────────────────
+1. Go to: https://console.firebase.google.com
+2. Click "Add project"
+3. Project name: "medavail-wah"  (or any name you prefer)
+4. Click Continue
+5. Google Analytics: Enable it (recommended) → Continue
+6. Select or create a Google Analytics account → Create project
+7. Wait for project creation → Click "Continue"
+
+STEP 2: Enable Firebase Authentication
+────────────────────────────────────────
+1. In Firebase Console, click "Authentication" (left sidebar)
+2. Click "Get started"
+3. Click "Email/Password" under Sign-in providers
+4. Toggle "Enable" to ON
+5. Click "Save"
+
+STEP 3: Create Cloud Firestore Database
+─────────────────────────────────────────
+1. Click "Firestore Database" (left sidebar)
+2. Click "Create database"
+3. IMPORTANT: Choose "Start in TEST mode" first (we'll secure it later)
+4. Select a Cloud Firestore location:
+   • Choose "asia-south1 (Mumbai)" for best performance in Pakistan
+5. Click "Enable"
+6. Wait for database creation (30-60 seconds)
+
+STEP 4: Enable Firebase Storage
+─────────────────────────────────
+1. Click "Storage" (left sidebar)
+2. Click "Get started"
+3. Choose "Start in test mode" → Next
+4. Location: same as Firestore → Done
+
+STEP 5: Add Apps to Firebase Project
+──────────────────────────────────────
+
+--- Add Android App ---
+1. Click the Android icon (</>) on the Firebase Console home
+2. Android package name: com.wahcantt.medavail
+3. App nickname: MedAvail Android
+4. SHA-1: (leave blank for now, add later for production)
+5. Click "Register app"
+6. Download "google-services.json"
+7. Place google-services.json at: android/app/google-services.json
+8. Click "Next" through remaining steps (we'll configure differently)
+
+--- Add Web App ---
+1. Click "Add app" → Click Web icon (</>)
+2. App nickname: MedAvail Web Dashboard
+3. Check "Also set up Firebase Hosting for this app"
+4. Click "Register app"
+5. COPY the firebaseConfig object — you'll need it in Step 4
+6. Click "Next" → "Continue to console"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 4 — FLUTTERFIRE CONFIGURATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+METHOD A (RECOMMENDED): Using FlutterFire CLI (Automatic)
+──────────────────────────────────────────────────────────
+This generates firebase_options.dart automatically.
+
+1. Log into Firebase via CLI:
+   firebase login
+   → A browser window opens → Log in with your Google account
+
+2. In project root, run:
+   flutterfire configure
+
+3. Select your Firebase project (medavail-wah)
+
+4. Select platforms to configure:
+   ✓ android
+   ✓ web
+   (iOS if you need it)
+
+5. FlutterFire will auto-generate: lib/firebase_options.dart
+   ✓ This replaces the template file already in the project.
+
+METHOD B (MANUAL): Edit firebase_options.dart yourself
+────────────────────────────────────────────────────────
+If FlutterFire CLI doesn't work, open lib/firebase_options.dart and
+replace all "YOUR_..." placeholders with real values from Firebase Console.
+
+Find values at:
+  Firebase Console → Project Settings (gear icon) → General tab
+  → Scroll down to "Your apps" section
+
+For Web app values:
+  apiKey, appId, messagingSenderId, projectId, storageBucket, measurementId
+
+For Android app values:
+  apiKey (from google-services.json → api_key[0].current_key)
+  appId  (from google-services.json → client[0].client_info.mobilesdk_app_id)
+
+VERIFY: After configuration, lib/firebase_options.dart should have NO
+"YOUR_..." placeholders. All values should be real Firebase project values.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 5 — GOOGLE MAPS API SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: Create / Access Google Cloud Console
+─────────────────────────────────────────────
+1. Go to: https://console.cloud.google.com
+2. Select the same Google account used for Firebase
+3. The Firebase project is also a Google Cloud project
+4. Select your project from the top dropdown (medavail-wah)
+
+STEP 2: Enable Required APIs
+──────────────────────────────
+In Google Cloud Console → APIs & Services → Library
+Search for and ENABLE each of these:
+
+  • Maps SDK for Android    ← for mobile map display
+  • Maps SDK for iOS        ← for iOS (if needed)
+  • Maps JavaScript API     ← for web dashboard maps
+  • Geocoding API           ← for address lookup (optional)
+
+STEP 3: Create API Key
+───────────────────────
+1. APIs & Services → Credentials
+2. Click "+ CREATE CREDENTIALS" → "API key"
+3. A new API key is created. Click "Edit API key"
+4. Name it: "MedAvail Maps Key"
+
+STEP 4: Restrict the API Key (IMPORTANT for security)
+───────────────────────────────────────────────────────
+Under "Application restrictions":
+  • For Android key: Choose "Android apps" → Add package: com.wahcantt.medavail
+  • For Web key: Choose "HTTP referrers" → Add your hosting domain
+
+Under "API restrictions":
+  • Choose "Restrict key"
+  • Select only the APIs you enabled above
+
+5. Click "Save"
+
+STEP 5: Add API Key to Project Files
+──────────────────────────────────────
+
+In Android Manifest (android/app/src/main/AndroidManifest.xml):
+  Replace: android:value="YOUR_GOOGLE_MAPS_API_KEY"
+  With:    android:value="AIzaSy..."  ← your actual key
+
+In Web HTML (web/index.html):
+  Replace: key=YOUR_GOOGLE_MAPS_API_KEY
+  With:    key=AIzaSy...  ← your actual key
+
+In App Constants (lib/core/constants/app_constants.dart):
+  Replace: static const String googleMapsApiKey = 'YOUR_GOOGLE_MAPS_API_KEY';
+  With:    static const String googleMapsApiKey = 'AIzaSy...';
+
+NOTE: For a university project, you can use one unrestricted key for all
+platforms to keep things simple. Just don't share it publicly.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 6 — ANDROID CONFIGURATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: Place google-services.json
+─────────────────────────────────────
+Copy the downloaded google-services.json to:
+  android/app/google-services.json
+
+STEP 2: Verify android/app/build.gradle
+─────────────────────────────────────────
+Ensure these are set correctly (already done in provided file):
+  namespace "com.wahcantt.medavail"
+  applicationId "com.wahcantt.medavail"
+  minSdkVersion 21
+  compileSdk 34
+
+STEP 3: Verify android/build.gradle
+──────────────────────────────────────
+The root build.gradle should have (already done):
+  classpath 'com.google.gms:google-services:4.4.1'
+
+STEP 4: Create Android local.properties
+─────────────────────────────────────────
+If android/local.properties doesn't exist, create it:
+  sdk.dir=/path/to/your/Android/Sdk
+
+On Windows: sdk.dir=C\:\\Users\\YourName\\AppData\\Local\\Android\\Sdk
+On Mac/Linux: sdk.dir=/Users/YourName/Library/Android/sdk
+
+STEP 5: Set up Android Emulator (for testing)
+───────────────────────────────────────────────
+In Android Studio:
+1. Tools → Device Manager
+2. Click "Create Device"
+3. Choose: Pixel 6 (or any modern phone)
+4. System Image: API 33 (Android 13) — download if needed
+5. Click Finish
+6. Start the emulator
+
+OR connect a physical Android device:
+1. Enable Developer Options on phone:
+   Settings → About Phone → tap "Build Number" 7 times
+2. Enable USB Debugging
+3. Connect via USB
+4. Accept "Allow USB debugging" on phone
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 7 — WEB CONFIGURATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The web dashboard runs in Chrome browser. No special setup needed beyond
+what's already configured in web/index.html.
+
+For Google Maps on Web — confirm web/index.html has your API key:
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_KEY"></script>
+
+To run on web:
+  flutter run -d chrome
+
+To build for web deployment:
+  flutter build web --release
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 8 — FIRESTORE DATABASE SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Collections are created AUTOMATICALLY when data is first written.
+You do NOT need to create collections manually.
+
+However, you should deploy the Firestore indexes for search to work:
+
+DEPLOY INDEXES
+───────────────
+1. Make sure you're logged in to Firebase CLI:
+   firebase login
+
+2. Initialize Firebase in project (if not done):
+   firebase init
+   → Select: Firestore, Hosting
+   → Use existing project: medavail-wah
+   → Firestore rules file: firestore.rules (use existing)
+   → Firestore indexes file: firestore.indexes.json (use existing)
+   → Public directory: build/web
+   → Single-page app: Yes
+   → Overwrite index.html: No
+
+3. Deploy indexes:
+   firebase deploy --only firestore:indexes
+
+4. Deploy rules:
+   firebase deploy --only firestore:rules
+
+MANUAL INDEX CREATION (Alternative)
+──────────────────────────────────────
+If CLI doesn't work, indexes can be created in Firebase Console:
+  Firestore Database → Indexes tab → Add Index
+
+Required composite indexes (create each one):
+
+Collection: medicines
+  Fields: isAvailable (ASC), medicineName (ASC)
+
+Collection: medicines
+  Fields: pharmacyId (ASC), medicineName (ASC)
+
+Collection: medicines
+  Fields: pharmacyId (ASC), isLowStock (ASC)
+
+Collection: medicines
+  Fields: isAvailable (ASC), medicineNameLower (ASC)
+
+Collection: medicines
+  Fields: isAvailable (ASC), category (ASC), medicineName (ASC)
+
+Collection: reservations
+  Fields: userId (ASC), createdAt (DESC)
+
+Collection: reservations
+  Fields: pharmacyId (ASC), createdAt (DESC)
+
+Collection: reservations
+  Fields: pharmacyId (ASC), status (ASC), createdAt (ASC)
+
+Collection: pharmacies
+  Fields: status (ASC), createdAt (ASC)
+
+Collection: users
+  Fields: role (ASC), createdAt (DESC)
+
+NOTE: When you first run a query that needs an index, Firebase will show
+a URL in the console/logs — click it to auto-create the index. This is
+the easiest approach during development!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 9 — SECURITY RULES DEPLOYMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DURING DEVELOPMENT (use open rules — easier for testing):
+──────────────────────────────────────────────────────────
+In Firebase Console → Firestore Database → Rules tab:
+Replace with:
+  rules_version = '2';
+  service cloud.firestore {
+    match /databases/{database}/documents {
+      match /{document=**} {
+        allow read, write: if request.auth != null;
+      }
+    }
+  }
+Click "Publish"
+
+FOR PRODUCTION (deploy the proper rules):
+──────────────────────────────────────────
+  firebase deploy --only firestore:rules
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 10 — CREATING THE FIRST ADMIN ACCOUNT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The admin account must be created manually in Firestore.
+There is NO admin registration screen (by design, for security).
+
+METHOD A: Use AuthService.createAdminAccount() — Add a temporary button
+─────────────────────────────────────────────────────────────────────────
+Temporarily add this to your SplashScreen (remove after first use):
+
+  // In SplashScreen._init() — add this temporarily:
+  final authService = AuthService();
+  await authService.createAdminAccount(
+    email: 'admin@medavail.com',
+    password: 'Admin@123',
+    name: 'Super Admin',
+  );
+  print('Admin created!');
+
+Run the app once, then REMOVE this code.
+
+METHOD B: Firebase Console (Recommended — no code changes needed)
+──────────────────────────────────────────────────────────────────
+
+Step 1: Create Firebase Auth user for admin:
+  Firebase Console → Authentication → Users → Add user
+    Email: admin@medavail.com
+    Password: Admin@123
+  COPY the "User UID" shown
+
+Step 2: Create user document in Firestore:
+  Firestore Database → Start collection → Collection ID: users
+  Add document with ID = <the UID you copied>
+  Fields:
+    uid        (string): <the UID>
+    name       (string): Super Admin
+    email      (string): admin@medavail.com
+    phone      (string): 051-0000000
+    role       (string): admin
+    isActive   (boolean): true
+    createdAt  (timestamp): <click timestamp, use current date>
+
+Step 3: Create admin document in Firestore:
+  Firestore Database → New collection → admins
+  Add document with ID = <same UID>
+  Fields:
+    uid        (string): <the UID>
+    name       (string): Super Admin
+    email      (string): admin@medavail.com
+    createdAt  (timestamp): <current date>
+
+Step 4: Log in to web dashboard with admin credentials:
+  Email: admin@medavail.com
+  Password: Admin@123
+
+You should now be directed to the Admin Dashboard!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 11 — RUNNING THE PROJECT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CHECK CONNECTED DEVICES
+─────────────────────────
+  flutter devices
+  
+You should see your emulator and/or Chrome listed.
+
+RUN ON ANDROID (Mobile User App)
+──────────────────────────────────
+  flutter run -d <emulator-id>
+  
+Example:
+  flutter run -d emulator-5554
+
+Or simply:
+  flutter run
+(if only one device is connected)
+
+RUN ON WEB (Pharmacy & Admin Dashboard)
+──────────────────────────────────────────
+  flutter run -d chrome
+
+The web app opens in Chrome. Use the web dashboard URL for pharmacy/admin.
+The mobile app is for users only.
+
+RUN BOTH SIMULTANEOUSLY
+──────────────────────────
+Open two terminals:
+  Terminal 1: flutter run -d emulator-5554   ← Android (user app)
+  Terminal 2: flutter run -d chrome          ← Web (dashboard)
+
+HOT RELOAD (during development)
+─────────────────────────────────
+  Press 'r' in the terminal → Hot reload (keeps state)
+  Press 'R' in the terminal → Hot restart (clears state)
+  Press 'q' to quit
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 12 — BUILDING FOR PRODUCTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+BUILD ANDROID APK
+──────────────────
+  flutter build apk --release
+  
+Output file: build/app/outputs/flutter-apk/app-release.apk
+Share this APK to install on any Android device.
+
+BUILD WEB (for Firebase Hosting)
+──────────────────────────────────
+  flutter build web --release
+
+Then deploy to Firebase Hosting:
+  firebase deploy --only hosting
+
+After deployment, your web dashboard will be live at:
+  https://medavail-wah.web.app  (or your custom domain)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 13 — FILE STRUCTURE REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+NOTE: Some files contain multiple classes (to keep the project medium-size).
+Here's what's in each file:
+
+lib/main.dart
+  → App entry point, MultiProvider setup, Route definitions
+
+lib/firebase_options.dart
+  → Firebase platform configurations (auto-generated or manual)
+
+lib/core/constants/app_constants.dart
+  → AppConstants (all config values, collection names, status strings)
+  → AppColors (all color hex values)
+
+lib/core/theme/app_theme.dart
+  → AppTheme.lightTheme (complete Material3 theme)
+  → AppTheme.darkTheme
+
+lib/data/models/user_model.dart
+  → UserModel (uid, name, email, phone, role, etc.)
+
+lib/data/models/pharmacy_model.dart
+  → PharmacyModel (all pharmacy fields + lat/lng)
+
+lib/data/models/medicine_model.dart
+  → MedicineModel (all medicine fields including pharmacy info)
+  → ReservationModel (all reservation fields)
+
+lib/data/services/auth_service.dart
+  → AuthService (register, signIn, signOut, admin creation)
+
+lib/data/services/medicine_service.dart
+  → MedicineService (CRUD, search with prefix query, distance sorting)
+
+lib/data/services/pharmacy_service.dart
+  → PharmacyService (pharmacy CRUD, approve/reject/suspend)
+  → ReservationService (create reservation in transaction, status updates)
+
+lib/presentation/providers/auth_provider.dart
+  → AuthProvider (ChangeNotifier for auth state)
+  → MedicineProvider (ChangeNotifier for search state)
+
+lib/presentation/widgets/custom_text_field.dart
+  → CustomTextField
+  → LoadingButton
+  → StatusBadge
+  → MedicineCard
+
+lib/presentation/screens/splash_screen.dart
+  → SplashScreen (animated, role-based routing)
+
+lib/presentation/screens/auth/login_screen.dart
+  → LoginScreen (shared for mobile + web, responsive layout)
+
+lib/presentation/screens/auth/register_screen.dart
+  → RegisterScreen (user account creation)
+
+lib/presentation/screens/auth/pharmacy_register_screen.dart
+  → PharmacyRegisterScreen (3-step registration with map location picker)
+
+lib/presentation/screens/user/user_home_screen.dart
+  → UserHomeScreen (bottom navigation shell)
+
+lib/presentation/screens/user/search_screen.dart
+  → SearchScreen (medicine search with category filters)
+
+lib/presentation/screens/user/map_screen.dart
+  → MapScreen (Google Maps with pharmacy markers)
+  → _PharmacyInfoCard (popup when marker tapped)
+
+lib/presentation/screens/user/medicine_detail_screen.dart
+  → MedicineDetailScreen
+  → ReserveScreen (quantity picker, reservation creation)
+  → ReservationsScreen (user's reservation history)
+  → ProfileScreen (user profile + logout)
+
+lib/presentation/screens/pharmacy/pharmacy_dashboard_screen.dart
+  → PharmacyDashboardScreen (web sidebar + mobile bottom nav)
+
+lib/presentation/screens/pharmacy/pharmacy_overview_tab.dart
+  → PharmacyOverviewTab (stats cards + pie chart + low stock alerts)
+
+lib/presentation/screens/pharmacy/pharmacy_inventory_tab.dart
+  → PharmacyInventoryTab (medicine list with search/filter)
+  → _MedicineInventoryRow
+  → _MedicineFormDialog (add/edit medicine form)
+
+lib/presentation/screens/pharmacy/pharmacy_reservations_tab.dart
+  → PharmacyReservationsTab (tabbed: Pending/Confirmed/Ready/All)
+  → PharmacyProfileTab (edit profile + map location updater)
+
+lib/presentation/screens/admin/admin_dashboard_screen.dart
+  → AdminDashboardScreen (web sidebar layout)
+
+lib/presentation/screens/admin/admin_overview_tab.dart
+  → AdminOverviewTab (system stats + pending approvals)
+  → AdminPharmaciesTab (approve/reject/suspend/delete pharmacies)
+  → AdminUsersTab (list all users)
+  → AdminReservationsTab (monitor all reservations)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 14 — USER FLOWS & HOW TO TEST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TESTING WORKFLOW (step by step)
+─────────────────────────────────
+
+Step 1: Set up Admin (see Part 10)
+
+Step 2: Register a Test Pharmacy (Web App)
+  → Open web app in Chrome: flutter run -d chrome
+  → Click "Register Your Pharmacy"
+  → Fill all 3 pages of the registration form
+  → On page 2, tap the map to place a marker in Wah Cantt
+  → Submit registration
+  → Log out
+
+Step 3: Approve the Pharmacy (Admin Dashboard)
+  → Log in as admin
+  → Go to Pharmacies tab
+  → Find the pending pharmacy → Click "Approve"
+
+Step 4: Log in as Pharmacy (Web App)
+  → Log in with pharmacy email/password
+  → Go to Inventory tab → Add medicines
+  → Add 5-10 test medicines with different categories and stock levels
+  → Set at least one medicine stock to 5 (to test low stock alert)
+
+Step 5: Register a Test User (Mobile App)
+  → Run mobile app: flutter run -d <emulator>
+  → Click "Create User Account"
+  → Fill the form and register
+
+Step 6: Search for Medicines (Mobile App)
+  → Log in as user
+  → On Search tab, type a medicine name
+  → See results from approved pharmacies
+  → Tap a medicine to view details
+  → Click "Reserve This Medicine"
+  → Select quantity → Confirm
+
+Step 7: Manage Reservation (Pharmacy Dashboard)
+  → Log in as pharmacy
+  → Go to Reservations tab → Pending
+  → Click "Confirm" on the reservation
+  → Click "Mark Ready" when medicine is ready
+  → Click "Mark Completed" when picked up
+
+Step 8: View Map (Mobile App)
+  → Switch to Map tab in user app
+  → See pharmacy location on Wah Cantt map
+  → Tap the marker to see pharmacy details
+
+Step 9: Check Admin Overview
+  → Log in as admin
+  → Overview tab shows real-time stats
+  → Pharmacies tab: manage all pharmacies
+  → Users tab: view all registered users
+  → Reservations tab: monitor all system reservations
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 15 — COMMON ERRORS & FIXES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ERROR: "firebase_options.dart missing" or "No Firebase App"
+────────────────────────────────────────────────────────────
+FIX: Run flutterfire configure OR manually fill firebase_options.dart
+
+ERROR: "google-services.json not found"
+─────────────────────────────────────────
+FIX: Download from Firebase Console → Project Settings → Your Apps
+     Place at: android/app/google-services.json
+
+ERROR: "INVALID_API_KEY" or map not loading
+───────────────────────────────────────────
+FIX: Check Google Maps API key in AndroidManifest.xml and web/index.html
+     Make sure Maps SDK for Android and Maps JavaScript API are ENABLED
+
+ERROR: "FAILED_PRECONDITION: The query requires an index"
+──────────────────────────────────────────────────────────
+FIX: Click the URL in the error message to auto-create the index in Firebase
+     Console, OR run: firebase deploy --only firestore:indexes
+
+ERROR: "Permission denied" when reading/writing Firestore
+──────────────────────────────────────────────────────────
+FIX: During development, use open rules (see Part 9 development rules)
+     Make sure user is logged in before any Firestore reads
+
+ERROR: "minSdkVersion too low"
+───────────────────────────────
+FIX: Verify android/app/build.gradle has: minSdkVersion 21
+
+ERROR: "Dart compilation error" in any file
+────────────────────────────────────────────
+FIX: Check that all import paths are correct.
+     Files that contain multiple classes need their classes to be
+     extracted into separate files if you see "duplicate class" errors.
+     See Part 13 for which classes are in which file.
+
+ERROR: "MusicProvider / ReservationService not found in Provider tree"
+────────────────────────────────────────────────────────────────────────
+FIX: Make sure main.dart has all providers listed in MultiProvider.
+     Check that ReservationService is provided in the providers list.
+
+ERROR: Maps shows grey screen on web
+──────────────────────────────────────
+FIX: The Google Maps JS script in web/index.html must load BEFORE Flutter.
+     Check that the <script> tag is present and the API key is correct.
+     Also ensure "Maps JavaScript API" is enabled in Google Cloud Console.
+
+ERROR: "flutter pub get" fails
+────────────────────────────────
+FIX: Check your internet connection.
+     Try: flutter clean && flutter pub get
+
+ERROR: "Gradle build failed"
+──────────────────────────────
+FIX: Make sure google-services.json is present.
+     Try: flutter clean && flutter run
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PART 16 — PROJECT ARCHITECTURE NOTES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ARCHITECTURE PATTERN: Feature-first Clean Architecture (simplified)
+──────────────────────────────────────────────────────────────────────
+
+  Presentation Layer (UI):
+    → Screens, Widgets, Providers (ChangeNotifier)
+    → Reads from Services via Providers or directly
+    → Does NOT touch Firestore directly
+
+  Data Layer:
+    → Models: Pure Dart classes with toFirestore() / fromFirestore()
+    → Services: All Firestore queries and Firebase Auth calls
+
+  No separate domain/repository layer to keep complexity manageable
+  for a university project.
+
+STATE MANAGEMENT: Provider (ChangeNotifier)
+────────────────────────────────────────────
+  • AuthProvider: manages login state, current user, role routing
+  • MedicineProvider: manages search results, loading states
+  • Services are provided directly via Provider<ServiceClass>
+
+REAL-TIME UPDATES: Firestore Streams
+──────────────────────────────────────
+  All list screens use StreamBuilder with Firestore .snapshots()
+  → Changes appear instantly without refresh
+  → Pharmacy inventory updates reflect in user search in real time
+
+MEDICINE SEARCH ALGORITHM
+───────────────────────────
+  Uses Firestore prefix range query on 'medicineNameLower' field:
+    .where('medicineNameLower', isGreaterThanOrEqualTo: query)
+    .where('medicineNameLower', isLessThan: '$query\uf8ff')
+  
+  This provides case-insensitive prefix search without external search engine.
+  Medicines are stored with medicineName and medicineNameLower fields.
+
+NEAREST PHARMACY SORTING
+──────────────────────────
+  Uses Haversine formula to calculate great-circle distance between
+  user's GPS coordinates and each pharmacy's stored lat/lng.
+  Results are sorted in memory after Firestore fetch (since Firestore
+  doesn't support geo-distance sorting natively without GeoFirestore).
+
+RESERVATION STOCK MANAGEMENT
+─────────────────────────────
+  Reservations use Firestore Transactions to:
+    1. Read current medicine stock
+    2. Verify sufficient stock available
+    3. Create the reservation document
+    4. Decrement stock atomically
+  This prevents race conditions when multiple users reserve simultaneously.
+  
+  On cancellation:
+    → Stock is restored (incremented back) automatically
+
+WAH CANTT GEOGRAPHIC RESTRICTION
+───────────────────────────────────
+  Coordinates used:
+    Centre: 33.7665°N, 72.7097°E
+    Bounds: N=33.82, S=33.71, E=72.76, W=72.65
+  
+  Maps are restricted via:
+    • CameraTargetBounds on GoogleMap widget (prevents panning outside)
+    • MinMaxZoomPreference (prevents zooming too far out)
+    • Validation in pharmacy location picker (rejects taps outside bounds)
+
+DUAL PLATFORM DESIGN
+─────────────────────
+  Single Flutter project, same Firebase backend:
+    • Mobile (Android): User-facing app → Search, Map, Reserve, Profile
+    • Web (Chrome/hosted): Pharmacy & Admin dashboards → Manage inventory
+
+  Login screen detects platform (kIsWeb) and routes accordingly.
+  AuthService.signInAdmin() validates role before allowing web dashboard access.
+
+================================================================================
+  END OF SETUP GUIDE
+  
+  Project: MedAvail Wah — Emergency Medicine Availability System
+  Region: Wah Cantonment, Pakistan
+  Stack: Flutter (Android + Web) + Firebase (Auth + Firestore + Storage)
+  Maps: Google Maps Flutter + Google Maps JS API
+================================================================================

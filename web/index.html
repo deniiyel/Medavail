@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<!-- web/index.html -->
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+    * https://api.flutter.dev/flutter/dart-ui/PlatformDispatcher-class.html
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="MedAvail Wah - Emergency Medicine Availability System for Wah Cantt">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="MedAvail Wah">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>MedAvail Wah – Pharmacy Dashboard</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- ─── Google Maps JavaScript API ────────────────────────────────────────
+       IMPORTANT: Replace YOUR_GOOGLE_MAPS_API_KEY with your actual API key.
+       Enable the following APIs in Google Cloud Console:
+         - Maps JavaScript API
+         - Maps SDK for Android
+         - Maps SDK for iOS
+       ─────────────────────────────────────────────────────────────────────-->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBIjSkNVFtoAkBkRqKkjFS53zE3GRWoH78"></script>
+
+  <style>
+    /* Splash / loading screen */
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #0D47A1 0%, #1565C0 50%, #0277BD 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    #loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+
+    #loading-screen .logo-container {
+      width: 96px;
+      height: 96px;
+      background: rgba(255,255,255,0.15);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      animation: pulse 2s infinite;
+    }
+
+    #loading-screen .logo-container svg {
+      width: 52px;
+      height: 52px;
+      fill: white;
+    }
+
+    #loading-screen h1 {
+      color: white;
+      font-size: 36px;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.5px;
+    }
+
+    #loading-screen p {
+      color: rgba(255,255,255,0.75);
+      font-size: 15px;
+      margin: 0 0 48px 0;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    #loading-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="logo-container">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10.5 15.5h3v-2.5h2.5v-3h-2.5V7.5h-3V10H8v3h2.5zM12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/>
+      </svg>
+    </div>
+    <h1>MedAvail</h1>
+    <p>Wah Cantt Medicine Availability System</p>
+    <div class="spinner"></div>
+  </div>
+
+  <script>
+    // Flutter service worker for caching
+    var serviceWorkerVersion = null;
+    var scriptLoaded = false;
+
+    function loadMainDartJs() {
+      if (scriptLoaded) return;
+      scriptLoaded = true;
+      var scriptTag = document.createElement('script');
+      scriptTag.src = 'main.dart.js';
+      scriptTag.type = 'application/javascript';
+      document.body.append(scriptTag);
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        var serviceWorkerUrl = 'flutter_service_worker.js?v=' + serviceWorkerVersion;
+        navigator.serviceWorker.register(serviceWorkerUrl)
+          .then((reg) => {
+            function waitForActivation(serviceWorker) {
+              serviceWorker.addEventListener('statechange', () => {
+                if (serviceWorker.state == 'activated') {
+                  console.log('Installed new service worker.');
+                  loadMainDartJs();
+                }
+              });
+            }
+            if (!reg.active && (reg.installing || reg.waiting)) {
+              waitForActivation(reg.installing ?? reg.waiting);
+            } else if (!reg.active.scriptURL.endsWith(serviceWorkerVersion)) {
+              console.log('New service worker available.');
+              reg.update();
+              waitForActivation(reg.installing);
+            } else {
+              console.log('Loading app from service worker.');
+              loadMainDartJs();
+            }
+          });
+        setTimeout(() => { loadMainDartJs(); }, 4000);
+      });
+    } else {
+      loadMainDartJs();
+    }
+
+    // Hide loading screen when Flutter is ready
+    window.addEventListener('flutter-first-frame', function () {
+      var loadingScreen = document.getElementById('loading-screen');
+      if (loadingScreen) {
+        loadingScreen.classList.add('hidden');
+        setTimeout(() => loadingScreen.remove(), 500);
+      }
+    });
+  </script>
+</body>
+</html>

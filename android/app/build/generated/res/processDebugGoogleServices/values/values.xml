@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firebase_database_url" translatable="false">https://medavail-wah-default-rtdb.asia-southeast1.firebasedatabase.app</string>
+    <string name="gcm_defaultSenderId" translatable="false">267143632177</string>
+    <string name="google_api_key" translatable="false">AIzaSyB_1MsxvPFaSwNe3anQ2n8-TULnL1AsNGQ</string>
+    <string name="google_app_id" translatable="false">1:267143632177:android:117ac62637313da0db4c10</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyB_1MsxvPFaSwNe3anQ2n8-TULnL1AsNGQ</string>
+    <string name="google_storage_bucket" translatable="false">medavail-wah.firebasestorage.app</string>
+    <string name="project_id" translatable="false">medavail-wah</string>
+</resources>

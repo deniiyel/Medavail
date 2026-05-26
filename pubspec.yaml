@@ -1,0 +1,69 @@
+name: medavail_wah
+description: Emergency Medicine Availability System for Wah Cantt
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Firebase
+  firebase_core: ^4.9.0
+  firebase_auth: ^6.5.1
+  cloud_firestore: ^6.4.1
+  firebase_storage: ^13.4.1
+
+  # State Management
+  provider: ^6.1.2
+  flutter_riverpod: ^3.3.1
+
+  # Google Maps
+  google_maps_flutter: ^2.6.1
+  google_maps_flutter_web: ^0.6.2+1
+
+  # Location
+  geolocator: ^14.0.2
+  geocoding: ^4.0.0
+
+  # UI & Design
+  google_fonts: ^8.1.0
+  flutter_svg: ^2.0.10+1
+  cached_network_image: ^3.3.1
+  shimmer: ^3.0.0
+  lottie: ^3.1.2
+  fl_chart: ^1.2.0
+  badges: ^3.1.2
+  flutter_animate: ^4.5.0
+  animated_text_kit: ^4.2.2
+
+  # File Import (Bulk CSV/Excel)
+  file_picker: ^8.1.2
+  excel: ^4.0.6
+
+  # Utilities
+  uuid: ^4.4.0
+  intl: ^0.20.2
+  shared_preferences: ^2.2.3
+  connectivity_plus: ^7.1.1
+  url_launcher: ^6.3.0
+  image_picker: ^1.1.2
+  permission_handler: ^12.0.1
+  cupertino_icons: ^1.0.6
+  font_awesome_flutter: ^11.0.0
+  rxdart: ^0.28.0
+  equatable: ^2.0.5
+  dartz: ^0.10.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.9
+
+flutter:
+  uses-material-design: true
+  # No local assets used — images loaded via cached_network_image,
+  # fonts loaded at runtime via google_fonts package.

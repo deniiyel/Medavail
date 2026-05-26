@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "267143632177",
+    "firebase_url": "https://medavail-wah-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "medavail-wah",
+    "storage_bucket": "medavail-wah.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:267143632177:android:117ac62637313da0db4c10",
+        "android_client_info": {
+          "package_name": "com.wahcantt.medavail"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_1MsxvPFaSwNe3anQ2n8-TULnL1AsNGQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
